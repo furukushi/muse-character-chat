@@ -1,0 +1,699 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795425656712,
+      "tag": "0001_initial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795425656712,
+      "tag": "0002_chara_chat_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795428315849,
+      "tag": "0003_add_drafts_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1795430316960,
+      "tag": "0004_add_reviews_and_setting_revisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795432691774,
+      "tag": "0005_add_last_read_seq_for_unread_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795432725680,
+      "tag": "0006_initialize_last_read_seq_to_current_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795467822109,
+      "tag": "0007_add_categories_and_character_category_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795486189044,
+      "tag": "0008_add_roleplay_to_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795511129094,
+      "tag": "0009_add_guest_and_mob_flags_to_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795513515378,
+      "tag": "0010_add_character_categories_multi",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795529711785,
+      "tag": "0011_add_category_parent_hierarchy",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795530636047,
+      "tag": "0012_prune_ancestor_category_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795545284111,
+      "tag": "0013_add_scheduling_background_and_app_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795573059171,
+      "tag": "0014_add_narration_to_groups_and_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1795582117746,
+      "tag": "0015_repair_unmarked_narration_rows",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1795600253111,
+      "tag": "0016_add_history_usage_setting_segments_and_dividers",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795604719952,
+      "tag": "0017_move_no_history_trigger_comments_into_generated_segment",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1795604719953,
+      "tag": "0018_add_source_updated_at_for_diff_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1795604719954,
+      "tag": "0019_add_auto_topic_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795604719955,
+      "tag": "0020_add_fail_detail_and_pending_watchdog_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795685453697,
+      "tag": "0021_flavors_replace_background",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1795694782083,
+      "tag": "0022_allow_settings_wide_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1795695617291,
+      "tag": "0023_add_auto_title_to_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1795696780432,
+      "tag": "0024_add_intent_to_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795750329311,
+      "tag": "0025_add_auto_topic_start_to_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795763767897,
+      "tag": "0026_add_auto_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1795784657594,
+      "tag": "0027_add_prompt_and_response_to_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1795847358611,
+      "tag": "0028_add_review_mode_persistence",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1795896837400,
+      "tag": "0029_add_auto_topic_unrelated_frequency",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1795897295841,
+      "tag": "0030_add_auto_topic_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1795897296841,
+      "tag": "0031_add_image_fetch_failures_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1795967010358,
+      "tag": "0032_add_image_sha256_and_upload_staging",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1795966212025,
+      "tag": "0033_add_re_review_parent_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1795973629576,
+      "tag": "0034_add_self_join_to_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1795973993144,
+      "tag": "0035_add_is_loud_to_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1795974976741,
+      "tag": "0036_add_self_profile_to_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1795979358565,
+      "tag": "0037_repair_choice_speaker_rows_into_pending_choices",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1796007760375,
+      "tag": "0038_repair_narration_speaker_rows_and_quoted_choices",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1796010607045,
+      "tag": "0039_repair_self_join_leaked_user_lines",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1796143326859,
+      "tag": "0040_add_regenerations_context_snapshots_and_discard_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1796261177716,
+      "tag": "0041_repair_unmarked_choice_lines_into_pending_choices",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1796305120036,
+      "tag": "0042_add_guest_character_id_to_group_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1796306397519,
+      "tag": "0043_backfill_guest_character_icons_from_candidate_pool",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1796306938778,
+      "tag": "0044_cancel_unfinished_auto_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "6",
+      "when": 1796316899057,
+      "tag": "0045_add_favorites_and_review_verdict",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1796448447291,
+      "tag": "0046_add_novel_feature_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "6",
+      "when": 1796450971601,
+      "tag": "0047_reset_pending_novel_work_kicks",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "6",
+      "when": 1796453254357,
+      "tag": "0048_add_novel_work_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "6",
+      "when": 1796453809833,
+      "tag": "0049_add_scene_to_novel_work_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "6",
+      "when": 1796461715896,
+      "tag": "0050_add_novel_blurb",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "6",
+      "when": 1796478634283,
+      "tag": "0051_add_novel_cover_image",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "6",
+      "when": 1796571593647,
+      "tag": "0052_add_friendliness_to_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1796573339944,
+      "tag": "0053_add_friendliness_level_to_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "6",
+      "when": 1796575673960,
+      "tag": "0054_add_tone_gauge_to_groups_and_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "6",
+      "when": 1796634648613,
+      "tag": "0055_add_gauge_random_flags_to_schedules",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1796634649613,
+      "tag": "0056_add_chapter_no_to_novel_polish_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "6",
+      "when": 1796721725948,
+      "tag": "0057_add_style_sample_to_novels",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "6",
+      "when": 1796738842714,
+      "tag": "0058_add_rate_wait_status_for_rate_limited_holds",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "6",
+      "when": 1796743844676,
+      "tag": "0059_add_last_read_chapter_no_to_novels",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1796772953233,
+      "tag": "0060_add_frozen_memo_version_for_pre_post_confirm_memo_split",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1796772954233,
+      "tag": "0061_strip_paragraph_indents",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1796772955233,
+      "tag": "0062_add_reasoning_and_disclosures_to_novel_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "6",
+      "when": 1796772956233,
+      "tag": "0063_add_home_list_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1796772957233,
+      "tag": "0064_add_json_fix_state_to_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "6",
+      "when": 1796772958233,
+      "tag": "0065_add_cover_thumb_and_novel_scenes_list_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "6",
+      "when": 1796772959233,
+      "tag": "0066_add_novel_read_position_anchor",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "6",
+      "when": 1796772960233,
+      "tag": "0067_add_web_search_flags",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1796772961233,
+      "tag": "0068_add_tidy_review_kind_and_approval_statuses",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "6",
+      "when": 1796772962233,
+      "tag": "0069_add_completion_notice_to_novels",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1796772963233,
+      "tag": "0070_add_voice_reading",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "6",
+      "when": 1796772964233,
+      "tag": "0071_add_sound_effects_for_se_playback",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1796772965233,
+      "tag": "0072_add_voice_asset_preprocess_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1796772966233,
+      "tag": "0073_add_style_speed_emotion_to_voice_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1796772967233,
+      "tag": "0074_add_novel_voice_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1796772968233,
+      "tag": "0075_add_self_voice_per_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1796772969233,
+      "tag": "0076_add_pause_settings_to_voices",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1796772970233,
+      "tag": "0077_add_polish_draft_to_reply_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1796772971233,
+      "tag": "0078_disable_guest_feature",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1796772972233,
+      "tag": "0079_add_voice_auto_pending_to_reply_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1796772973233,
+      "tag": "0080_add_overlap_playback_to_sound_effects",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1796772974233,
+      "tag": "0081_default_sound_effect_overlap_off",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1796772975233,
+      "tag": "0082_add_character_create_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1796772976233,
+      "tag": "0083_add_phase_and_review_intent_to_character_create_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "6",
+      "when": 1796772977233,
+      "tag": "0084_add_novel_style_design",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "6",
+      "when": 1796772977234,
+      "tag": "0085_novel_continuity",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1796772977235,
+      "tag": "0086_drop_catchphrase_from_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "6",
+      "when": 1798005171677,
+      "tag": "0087_add_target_character_to_character_create_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "6",
+      "when": 1798027816070,
+      "tag": "0088_add_fail_engine_to_novel_work_items",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "6",
+      "when": 1798029079043,
+      "tag": "0089_split_no_history_generations_into_segments",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "6",
+      "when": 1798089160043,
+      "tag": "0090_add_image_appearance_to_character_create_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "6",
+      "when": 1798091885684,
+      "tag": "0091_add_auto_retry_count_to_character_create_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "6",
+      "when": 1798091885685,
+      "tag": "0092_character_create_attempt",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "6",
+      "when": 1798109917361,
+      "tag": "0093_add_retry_note_to_character_create_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "6",
+      "when": 1798135798427,
+      "tag": "0094_repair_polish_truncation_claims_and_reserve_recheck",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "6",
+      "when": 1798172418657,
+      "tag": "0095_add_settings_updated_at_to_characters",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "6",
+      "when": 1798174517798,
+      "tag": "0096_add_pending_import_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "6",
+      "when": 1798174517799,
+      "tag": "0097_pending_import_base_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "6",
+      "when": 1798174517800,
+      "tag": "0098_novel_skip_polish",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "6",
+      "when": 1798174517801,
+      "tag": "0099_separate_gauge_unset_from_normal",
+      "breakpoints": true
+    }
+  ]
+}

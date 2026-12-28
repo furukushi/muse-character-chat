@@ -1,0 +1,247 @@
+import { useEffect, useState } from "react";
+import { TEXTS as T } from "./display-texts";
+import { FIELDS, errMsg } from "./shared";
+import { SendingOverlay, SheetHeader, useBackdropClose } from "./sheets";
+import { ImageSelectField } from "./image-edit";
+import type { SelectedImage } from "./image-edit";
+
+// キャラクター自動作成の入力フォームと、作成直後の続けて作成ウィンドウ。
+// 追加ページ・失敗時の入力修正・「一から作り直す」で共用する。
+// character-menu（設定レビュー）からも使うため、settings-form を
+// 経由する循環を避けてこのファイルへ切り出してある。
+
+export type AutoCreateInput = {
+  name: string;
+  description: string;
+  image: SelectedImage | null;
+};
+
+/** 入力途中の内容（送信形に、画像URL欄の打ちかけを足したもの）。
+ * 入力中にアプリを離れても復帰できるよう、追加ページが控えとして
+ * 保存・復元する。 */
+export type AutoCreateDraftInput = AutoCreateInput & { imageUrl: string };
+
+function AutoCreateTipsSheet({ onClose }: { onClose: () => void }) {
+  const backdrop = useBackdropClose(onClose);
+  const C = T.characterAutoCreate;
+  return (
+    <div
+      className="sheet-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={C.tipsTitle}
+      {...backdrop}
+    >
+      <div
+        className="flex max-h-full w-full max-w-2xl flex-col rounded-3xl p-5"
+        style={{ background: "var(--surface)", color: "var(--text)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <SheetHeader title={C.tipsTitle} closeAria={C.tipsCloseAria} onClose={onClose} />
+        <div className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5 text-sm leading-relaxed">
+          <p className="whitespace-pre-wrap" style={{ color: "var(--dim)" }}>{C.tipsIntro}</p>
+          <div className="space-y-3">
+            {C.tipsItems.map((item) => (
+              <div key={item.heading}>
+                <p className="font-bold" style={{ color: "var(--text)" }}>
+                  {item.heading}
+                </p>
+                <p className="mt-0.5 whitespace-pre-wrap text-xs leading-relaxed" style={{ color: "var(--dim)" }}>
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-2.5 pt-1">
+            <p className="text-xs font-bold" style={{ color: "var(--text)" }}>
+              {C.tipsExamplesHeading}
+            </p>
+            {C.tipsExamples.map((ex) => (
+              <div
+                key={ex.label}
+                className="rounded-2xl p-3"
+                style={{ background: "var(--surface-alt)", border: "1px solid var(--border)" }}
+              >
+                <p className="text-xs font-bold" style={{ color: "var(--text)" }}>
+                  {ex.label}
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed" style={{ color: "var(--dim)" }}>
+                  {ex.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CharacterAutoCreateForm({
+  initial,
+  submitLabel,
+  submittingLabel,
+  failLabel,
+  onSubmit,
+  onInputChange,
+}: {
+  initial?: AutoCreateInput & { imageUrl?: string };
+  submitLabel: string;
+  submittingLabel: string;
+  failLabel: string;
+  onSubmit: (input: AutoCreateInput) => Promise<void>;
+  /** 入力が変わるたび現在の内容を渡す（控えの保存用。追加ページ
+   * からの時だけ渡し、失敗時の入力修正では渡さない）。 */
+  onInputChange?: (input: AutoCreateDraftInput) => void;
+}) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [image, setImage] = useState<SelectedImage | null>(initial?.image ?? null);
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [tipsOpen, setTipsOpen] = useState(false);
+  const ready = name.trim() !== "" && description.trim() !== "";
+
+  // 入力途中の控え用に、現在の内容を呼び出し側へ渡す。開いた直後にも
+  // 一度渡す（復帰した内容をそのまま控え直すだけで、呼び出し側が
+  // 前回保存分と同じなら保存は走らない）。
+  useEffect(() => {
+    onInputChange?.({ name, description, image, imageUrl });
+  }, [onInputChange, name, description, image, imageUrl]);
+
+  const submit = async () => {
+    if (!ready || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await onSubmit({ name: name.trim(), description: description.trim(), image });
+    } catch (e) {
+      setError(errMsg(e, failLabel));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div aria-busy={busy || undefined}>
+      {/* 送信中の二重操作を防ぐ。 */}
+      <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
+      <label className="block text-sm font-bold" style={{ color: "var(--text)" }} htmlFor="auto-create-name">
+        {T.characterAutoCreate.nameLabel}
+      </label>
+      <input
+        id="auto-create-name"
+        type="text"
+        placeholder={T.characterAutoCreate.namePlaceholder}
+        aria-label={T.characterAutoCreate.nameLabel}
+        {...FIELDS.submitCharacterAutoCreate.name}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        className="mt-1 w-full rounded-xl px-3 py-2.5"
+        style={{ background: "var(--surface-alt)", color: "var(--text)", border: "1px solid var(--border)" }}
+      />
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <label className="block text-sm font-bold" style={{ color: "var(--text)" }} htmlFor="auto-create-description">
+          {T.characterAutoCreate.descriptionLabel}
+        </label>
+        <button
+          type="button"
+          onClick={() => setTipsOpen(true)}
+          className="shrink-0 rounded-full px-3 py-1 text-xs font-bold"
+          style={{ background: "var(--surface-alt)", color: "var(--accent)", border: "1px solid var(--border)" }}
+        >
+          {T.characterAutoCreate.tipsButton}
+        </button>
+      </div>
+      <textarea
+        id="auto-create-description"
+        rows={6}
+        placeholder={T.characterAutoCreate.descriptionPlaceholder}
+        aria-label={T.characterAutoCreate.descriptionLabel}
+        {...FIELDS.submitCharacterAutoCreate.description}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        className="mt-1 w-full rounded-xl px-3 py-2.5"
+        style={{ background: "var(--surface-alt)", color: "var(--text)", border: "1px solid var(--border)" }}
+      />
+      <p className="mt-4 text-sm font-bold" style={{ color: "var(--text)" }}>
+        {T.characterAutoCreate.imageHeading}
+      </p>
+      <p className="text-xs" style={{ color: "var(--dim)" }}>{T.characterAutoCreate.imageNote}</p>
+      <ImageSelectField value={image} onChange={setImage} urlInput={imageUrl} onUrlInputChange={setImageUrl} />
+      {error && <p className="mt-3 text-sm" style={{ color: "var(--danger)" }}>{error}</p>}
+      <button
+        type="button"
+        disabled={!ready || busy}
+        onClick={() => void submit()}
+        className="mt-5 w-full rounded-full px-4 py-3.5 text-base font-bold"
+        style={
+          ready && !busy
+            ? { background: "var(--accent-bg)", color: "var(--on-accent)" }
+            : { background: "var(--surface-alt)", color: "var(--dim)" }
+        }
+      >
+        {busy ? submittingLabel : submitLabel}
+      </button>
+      </fieldset>
+      {tipsOpen && <AutoCreateTipsSheet onClose={() => setTipsOpen(false)} />}
+      {busy && <SendingOverlay label={submittingLabel} />}
+    </div>
+  );
+}
+
+
+/** 作成直後の続けて作成ウィンドウ。手動作成の登録後と、自動作成の
+ * 「後はMuseに任せる」による受付後に出し、続けて作成（空の入力で
+ * 同じ作成画面へ戻る）か閉じる（一覧へ戻る）かを選ぶ。自動作成の
+ * 承認後には出さない。 */
+export function RegisteredSheet({
+  name,
+  title,
+  onContinue,
+  onClose,
+}: {
+  name: string;
+  title?: string;
+  onContinue: () => void;
+  onClose: () => void;
+}) {
+  const backdrop = useBackdropClose(onClose);
+  const heading = title ?? T.characterAutoCreate.registeredTitle(name);
+  return (
+    <div
+      className="sheet-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={heading}
+      {...backdrop}
+    >
+      <div
+        className="w-full max-w-sm rounded-3xl p-5 text-center"
+        style={{ background: "var(--surface)", color: "var(--text)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="text-lg font-black">{heading}</p>
+        <div className="mt-5 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={onContinue}
+            className="w-full rounded-full px-4 py-3 font-bold"
+            style={{ background: "var(--accent-bg)", color: "var(--on-accent)" }}
+          >
+            {T.characterAutoCreate.registeredContinue}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full rounded-full px-4 py-3 font-bold"
+            style={{ background: "var(--surface-alt)", color: "var(--text)" }}
+          >
+            {T.common.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

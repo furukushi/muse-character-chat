@@ -1,0 +1,962 @@
+/*
+   開くたびにフォント到着で見出しが差し替わり全画面の再描画が走る
+   ため。丸ゴシックは端末標準（Hiragino Maru Gothic 等）で表示する。 */
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/* テーマカラーの選択（個人タブ「その他」。保存値はデバイスごとに
+   サーバの meta で、App が外枠 div の data-theme-color へ反映する）。
+   default = デフォルト（システムのライト／ダークに合わせる。ダーク側は
+   dark と同じ #22242A 系）。light = 常にライト（ライト1。白寄りだが
+   明るさをほんの少し落とし、ごく薄い藤色がかった灰色を加えて
+   和らげた配色で、和紙調の light2 とは見分けが付く範囲に留める。
+   デフォルトのライト側も同じ配色）。
+   light2 = 常にライト2（本の紙に近い薄クリーム色）。dark = 常にダーク。dark2 = 常にダーク2
+   （以前デフォルトのダーク側だった紫系）。
+
+   変数の定義先はルート（:root）と外枠で分ける。:root にはデフォルト配色（ライト／システムダーク
+   時は dark と同じ色）だけを置き、読み込み後にルートは一切切り替え
+   ない。light / light2 / dark / dark2 の固定は外枠 div の属性で
+   上書きする。default は :root の値をそのまま継承する。 */
+:root {
+  color-scheme: light dark;
+  --radius: 16px;
+  /* 動きのイージング共通変数（判断基準は
+     DATA-PLAN.md「UIの動きの判断基準」）。--ease-out は入場・押下
+     フィードバック用で、Tailwind の ease-out ユーティリティが参照
+     する同名変数を上書きするため、小説リーダーの既存
+     motion-safe:ease-out（250ms）もこの曲線になる。--ease-in-out は
+     画面内を移動する物（タブ選択表示のスライド）用。ease-in は
+     開始が遅く感じられるため使わない。テーマカラーと違い配色で
+     変わらないため :root に置く（外枠 div の data-theme-color は
+     従来通り配色だけを切り替える）。 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Muse 側フッター（サイドチャットから開いた時の下部バー等）が
+     画面下端を覆う高さ。以前は SDK が --hatch-space-bottom-padding を
+     定義していたが、現在の SDK にはその変数が無く、参照側の
+     フォールバック 0px になってウィンドウがフッターに被っていた。
+ホストは同じバーを --bottom-padding と
+     下部セーフエリアの両方で知らせるため、合計ではなく大きい方を
+     採る（SDK の .hatch-space-root / OneScreen と同じ基準）。
+     ウィンドウ系（シート・表紙拡大・設定吹き出し）はこの分を避け、
+     小説縦書き本文・最後に読んだ小説フッター・チャット入力欄など
+     ウィンドウでない表示は従来通りセーフエリア分だけにする。 */
+  --host-footer-bottom: max(
+    var(--bottom-padding, 0px),
+    var(--twsa-safe-area-inset-bottom, 0px)
+  );
+  /* レビュー中バッジ用の青。一覧の状態表示でのみ使う。
+     グループ一覧の枠色（--auto-frame / --schedule-frame）は、
+     自動設定が有効な行とスケジュール対象の行に付ける青で、
+     自動の方が明るく、両方ある行は自動の色を優先する。
+     --good はレビューのグッドボタン用の緑（バッドは --danger 系）。 */
+  --bg: #f2f1f4;
+  --surface: #faf9fb;
+  --surface-alt: #e9e7ee;
+  --text: #2b2135;
+  --dim: #7d7189;
+  --border: #dbd8e1;
+  --accent: #2a6baa;
+  /* 青を背景に使う時（白文字が載るボタン・吹き出し等）はこちら。
+     --accent そのままでは、特にダーク系で明るすぎて白文字が
+     読みにくいため、背景用に一段暗くする。文字色・枠線・
+     アイコンの青は --accent のまま（暗い面の上では明るさが要る）。
+     --on-accent は全テーマで白系にそろえる。 */
+  --accent-bg: #245e97;
+  --on-accent: #ffffff;
+  --accent-soft: #e4eef7;
+  --info: #1d6fd1;
+  --info-soft: #e1eefb;
+  --auto-frame: #9cc8f5;
+  --schedule-frame: #4a7fc1;
+  --gold: #b07d2b;
+  --danger: #c24343;
+  --danger-soft: #fbe7e7;
+  --good: #2b8a3e;
+  --good-soft: #e6f4ea;
+  /* 一覧セルの状態タグ専用色。ベースカラー（青）に寄せず、状態ごとに
+     色を固定する: 返信待ち・未返信は黄色（--pending 系）、生成中・
+     失敗は赤（--danger 系）、推敲中は紫（--polish 系）。音声生成中は
+     従来通り青（--accent 系）のまま。 */
+  --pending: #8a5a00;
+  --pending-soft: #fbeec3;
+  --polish: #6d28d9;
+  --polish-soft: #ede9fe;
+  /* 再生中セルのシークバーの赤。YouTube の赤（#ff0000）の彩度を
+     ほんの少しだけ落とした色で、テーマカラーによらず同じにする。 */
+  --seek-red: #f20d0d;
+  /* 入力欄の「自動」ボタンのオレンジ（送信は従来の青 --accent-bg）。
+     テーマカラーによらず同じにする。 */
+  --auto-bg: #cf6200;
+  /* 区間フレーム（履歴の区切り）: 区間の地は通常の背景色（--bg）と同一にし、
+     区間の区別は区切りの帯の裏に敷く更に暗い色（--segment-band）だけで行う。
+     --segment-band は --bg から color-mix で作るため、ダークモードでも
+     自動で追随する。外枠でも解決し直す（下の [data-theme-color] 参照）。 */
+  --segment: var(--bg);
+  --segment-band: color-mix(in srgb, var(--bg) 76%, #000 24%);
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* デフォルトのダーク側: dark と同じ配色。light / light2 / dark / dark2
+     選択時は外枠の固定定義が上書きする。 */
+  :root {
+    --bg: #22242a;
+    --surface: #2a2d35;
+    --surface-alt: #333742;
+    --text: #eceef3;
+    --dim: #a6abb8;
+    --border: #3e424e;
+    --accent: #7aafdd;
+    --accent-bg: #2e6396;
+    --on-accent: #ffffff;
+    --accent-soft: #26384a;
+    --info: #7db8ff;
+    --info-soft: #22354d;
+    --auto-frame: #5b87b8;
+    --schedule-frame: #33517a;
+    --gold: #e8b34b;
+    --danger: #e05d5d;
+    --danger-soft: #3d2429;
+    --good: #40b45c;
+    --good-soft: #1e3a29;
+    --pending: #f2c94c;
+    --pending-soft: #3d3418;
+    --polish: #c4b5fd;
+    --polish-soft: #322a4d;
+  }
+}
+
+[data-theme-color="light"] {
+  color-scheme: light;
+  --bg: #f2f1f4;
+  --surface: #faf9fb;
+  --surface-alt: #e9e7ee;
+  --text: #2b2135;
+  --dim: #7d7189;
+  --border: #dbd8e1;
+  --accent: #2a6baa;
+  --accent-bg: #245e97;
+  --on-accent: #ffffff;
+  --accent-soft: #e4eef7;
+  --info: #1d6fd1;
+  --info-soft: #e1eefb;
+  --auto-frame: #9cc8f5;
+  --schedule-frame: #4a7fc1;
+  --gold: #b07d2b;
+  --danger: #c24343;
+  --danger-soft: #fbe7e7;
+  --good: #2b8a3e;
+  --good-soft: #e6f4ea;
+  --pending: #8a5a00;
+  --pending-soft: #fbeec3;
+  --polish: #6d28d9;
+  --polish-soft: #ede9fe;
+}
+
+/* ライト2: 和紙・ペーパー調（小説の文庫本のように目が疲れにくい配色）。
+   生成りの紙色ベース＋墨色の文字＋藍色のアクセント。 */
+[data-theme-color="light2"] {
+  color-scheme: light;
+  --bg: #f5f1e8;
+  --surface: #fcf9f2;
+  --surface-alt: #eae3d5;
+  --text: #2c2925;
+  --dim: #7a7267;
+  --border: #e3dacb;
+  --accent: #3b5978;
+  --accent-bg: #314b66;
+  --on-accent: #fcf9f2;
+  --accent-soft: #e3ebf2;
+  --info: #2d5a88;
+  --info-soft: #e2ebf4;
+  --auto-frame: #7da8d6;
+  --schedule-frame: #466c94;
+  --gold: #a67624;
+  --danger: #b54141;
+  --danger-soft: #f6e2df;
+  --good: #2d7a47;
+  --good-soft: #e2efe5;
+  --pending: #855808;
+  --pending-soft: #f3e4bd;
+  --polish: #683b96;
+  --polish-soft: #ece3f4;
+  --tab-track: #eae3d5;
+  --tab-active: #fcf9f2;
+  --tab-active-border: rgba(44, 41, 37, 0.08);
+  --card-shadow: 0 1px 2px rgba(44, 41, 37, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+[data-theme-color="dark"] {
+  color-scheme: dark;
+  --bg: #22242a;
+  --surface: #2a2d35;
+  --surface-alt: #333742;
+  --text: #eceef3;
+  --dim: #a6abb8;
+  --border: #3e424e;
+  --accent: #7aafdd;
+  --accent-bg: #2e6396;
+  --on-accent: #ffffff;
+  --accent-soft: #26384a;
+  --info: #7db8ff;
+  --info-soft: #22354d;
+  --auto-frame: #5b87b8;
+  --schedule-frame: #33517a;
+  --gold: #e8b34b;
+  --danger: #e05d5d;
+  --danger-soft: #3d2429;
+  --good: #40b45c;
+  --good-soft: #1e3a29;
+  --pending: #f2c94c;
+  --pending-soft: #3d3418;
+  --polish: #c4b5fd;
+  --polish-soft: #322a4d;
+  --tab-track: #1b1d23;
+  --tab-active: #343946;
+  --tab-active-border: rgba(255, 255, 255, 0.1);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* ダーク2: ミッドナイト（OLED黒ベース＋鮮やかなブルーアクセント）。
+   深い黒背景の上でキャラアイコンの発色が映える配色。 */
+[data-theme-color="dark2"] {
+  color-scheme: dark;
+  --bg: #090b10;
+  --surface: #141821;
+  --surface-alt: #1c2230;
+  --text: #f8fafc;
+  --dim: #8b95a8;
+  --border: #232938;
+  --accent: #60a5fa;
+  --accent-bg: #2563eb;
+  --on-accent: #ffffff;
+  --accent-soft: #172542;
+  --info: #60a5fa;
+  --info-soft: #16243d;
+  --auto-frame: #3b82f6;
+  --schedule-frame: #2563eb;
+  --gold: #f5b942;
+  --danger: #f06565;
+  --danger-soft: #3a1a20;
+  --good: #3ec96b;
+  --good-soft: #133122;
+  --pending: #f5c94c;
+  --pending-soft: #362c12;
+  --polish: #c4b5fd;
+  --polish-soft: #261f42;
+  --tab-track: #0e1118;
+  --tab-active: #1f2738;
+  --tab-active-border: rgba(96, 165, 250, 0.28);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* 他の変数を参照する変数は、外枠の配色で解決し直す。:root で解決した
+   値は継承されるだけなので、外枠で --bg 等を上書きしても追随しない。 */
+[data-theme-color] {
+  --segment: var(--bg);
+  --segment-band: color-mix(in srgb, var(--bg) 76%, #000 24%);
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+[data-theme-color="default"],
+[data-theme-color="light"] {
+  --tab-track: var(--surface-alt);
+  --tab-active: var(--surface);
+  --tab-active-border: color-mix(in srgb, var(--border) 70%, transparent);
+  --card-shadow: 0 1px 2px rgba(20, 10, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme-color="default"] {
+    --tab-track: #1b1d23;
+    --tab-active: #343946;
+    --tab-active-border: rgba(255, 255, 255, 0.1);
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+}
+
+/* <html> の属性や color-scheme は触らず（index.html / App.tsx の注記参照）、
+   背景色だけを CSS の :has() で外側ルートへ同期する。これにより
+   .hatch-space-root の上下パディング領域・セーフエリア・オーバースクロール時に
+   :root の既定 --bg が見えて上下に見切れ（段差）が出るのを防ぐ。 */
+html:has([data-theme-color="light"]),
+body:has([data-theme-color="light"]),
+.hatch-space-root:has([data-theme-color="light"]),
+[data-generated-space-root]:has([data-theme-color="light"]) {
+  background-color: #f2f1f4;
+}
+
+html:has([data-theme-color="light2"]),
+body:has([data-theme-color="light2"]),
+.hatch-space-root:has([data-theme-color="light2"]),
+[data-generated-space-root]:has([data-theme-color="light2"]) {
+  background-color: #f5f1e8;
+}
+
+html:has([data-theme-color="dark"]),
+body:has([data-theme-color="dark"]),
+.hatch-space-root:has([data-theme-color="dark"]),
+[data-generated-space-root]:has([data-theme-color="dark"]) {
+  background-color: #22242a;
+}
+
+html:has([data-theme-color="dark2"]),
+body:has([data-theme-color="dark2"]),
+.hatch-space-root:has([data-theme-color="dark2"]),
+[data-generated-space-root]:has([data-theme-color="dark2"]) {
+  background-color: #090b10;
+}
+
+.font-display {
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+}
+
+/* シート（モーダル）の土台。シートは position:fixed でビューポート全体に
+   広がるため、.hatch-space-root の padding ではホスト側ヘッダー／フッターの
+   被さりを避けられない。土台自身の上下 padding にホスト側オフセット
+   （--header-height / --host-footer-bottom）を上乗せし、パネルは
+   この内側に max-h-full で収める。これによりシート下部のボタンが
+   フッターに隠れてタップできなくなることがなくなる。
+   Tailwind の p-4（レイヤー内）より優先させるためレイヤー外で定義する。
+   配置・背景もここへ一本化し、画面側は className="sheet-overlay" だけで使う。
+   上に出てくるウィンドウ系は例外なく Muse のフッター分を避ける。
+小説縦書き本文・最後に読んだ小説
+   フッター・チャット入力欄などウィンドウでない表示は従来通り。 */
+/* ウィンドウ（シート／モーダル）が開いている間は、外側の背景を操作しても
+   背面の画面がスクロール・スライドしないようにする。内側のパネルは
+   touch-action: auto で通常通りスクロールできる。 */
+html:has(.sheet-overlay, [aria-modal="true"]),
+body:has(.sheet-overlay, [aria-modal="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  overscroll-behavior: contain;
+  touch-action: none;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: calc(1rem + var(--header-height, 0px));
+  padding-bottom: calc(1rem + var(--host-footer-bottom, 0px));
+}
+
+/* シートの入場: パネル（直下の子。scale(0.97)→1＋不透明度）だけを
+   200msでフェードインさせる。黒背景（オーバーレイ自身）はアニメーション
+   させない。シートから別のシートへ移る時（設定メニュー→テーマカラー等。
+   戻る時も同じ）に、移り先の背景フェードが最初から走って黒背景が一瞬
+   消えたように見えるちらつきを無くし、背景を維持したままウィンドウ
+   だけを切り替えるため。退場は即時アンマウントのため付けない。
+   transform / opacity のみを動かす。動きを減らす設定ではパネルの
+   拡大を外し、不透明度だけにする。 */
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.sheet-overlay > :not(.sheet-overlay):not([aria-modal="true"]) {
+  animation: sheet-panel-in 200ms var(--ease-out);
+  overscroll-behavior: contain;
+  touch-action: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-overlay > :not(.sheet-overlay):not([aria-modal="true"]) {
+    animation-name: sheet-fade-in;
+  }
+}
+
+/* 一覧セルの設定吹き出し（Discord の操作
+   メニューの形）。入場は「⋯」の位置を起点に scale(0.97)→1＋
+   不透明度を160ms（transform-origin は画面側が配置に合わせて付ける）。
+   退場は即時アンマウントのため付けない。項目のホバー／フォーカスは
+   地色で示す。動きを減らす設定では拡大を外し不透明度だけにする。 */
+@keyframes popover-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.popover-menu {
+  animation: popover-menu-in 160ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover-menu {
+    animation-name: sheet-fade-in;
+  }
+}
+@media (hover: hover) {
+  .popover-menu-item:hover:not(:disabled) {
+    background: var(--surface-alt);
+  }
+}
+.popover-menu-item:focus-visible {
+  background: var(--surface-alt);
+  outline: none;
+}
+
+/* 全ての画面の入力欄。
+   欄を選択した時にフォーカス輪郭で枠の外の色が変わらないよう、
+   入力欄と、それを包むラベル（土台がラベル全体へ輪郭を付ける）の
+   輪郭と影を消す。 */
+:is(input, textarea, select):focus,
+:is(input, textarea, select):focus-visible,
+label:has(:is(input, textarea, select):focus),
+label[data-hatch-focus-visible="1"],
+:is(input, textarea, select)[data-hatch-focus-visible="1"] {
+  outline: none;
+  box-shadow: none;
+}
+
+/* 一覧セル（個人の行／カード・グループの行）の奥行きとホバー色。
+   土台の button:hover は内側の開くボタン（矩形）に色を付けるため、
+   角丸のセルと形がずれて見えた。色付けはセル全体へ移し、内側
+   ボタンの矩形の色は消す。濃さは土台と同じ（ホバー9%・押下16%）。 */
+.list-cell {
+  box-shadow: var(--card-shadow);
+}
+@media (hover: hover) {
+  .list-cell:hover {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--text) 9%, transparent),
+      color-mix(in srgb, var(--text) 9%, transparent)
+    );
+  }
+  .list-cell-main:hover {
+    background-image: none;
+  }
+}
+.list-cell:active {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--text) 16%, transparent),
+    color-mix(in srgb, var(--text) 16%, transparent)
+  );
+}
+.list-cell-main:active {
+  background-image: none;
+}
+
+/* 小説縦書きヘッダーの章タイトルボタン。
+   タップでアニメーションさせず（.no-press 併記で押下 scale を除外）、
+   マウスオーバー・押下・フォーカスでも背景色を変えない。土台の
+   button:hover の背景は Tailwind の hover:bg-transparent では
+   打ち消せなかったため、レイヤー外の専用クラスで上書きする。 */
+.reader-chapter-title,
+.reader-chapter-title:hover,
+.reader-chapter-title:active,
+.reader-chapter-title:focus {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* 小説縦書き本文のタップ領域（左右端・中央）と小説一覧のセル。
+   押した時に土台の button:hover / :active の背景色が出ないよう、
+   レイヤー外の専用クラスで透明に固定する（Tailwind の
+   hover:bg-transparent では打ち消せない。章タイトルと同じ理由）。
+   小説一覧セルは押下アニメーション（scale）は従来通り残し、
+   色の変化だけを無くす。 */
+.reader-tap-area,
+.reader-tap-area:hover,
+.reader-tap-area:active,
+.reader-tap-area:focus,
+.novel-list-cell,
+.novel-list-cell:hover,
+.novel-list-cell:active,
+.novel-list-cell:focus {
+  background-color: transparent;
+  background-image: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 折りたたみの見出し（レビュー承認ウィンドウの「指摘」「改訂の意図」
+   などの CollapsibleFrame、同じ形の開閉見出し、details の summary）と、
+   一覧の下の「履歴（全体ログ）」のような文字だけのボタン
+   （.plain-link-btn）。
+   マウスオーバー・押下・フォーカスで背景色を変えない。土台の
+   button:hover / :active の背景は Tailwind の hover:bg-transparent
+   では打ち消せないため、レイヤー外の専用クラスで上書きする
+   （章タイトル等と同じ理由）。開閉自体と押下の縮小は従来通り。 */
+.collapsible-header,
+.collapsible-header:hover,
+.collapsible-header:active,
+.collapsible-header:focus,
+.plain-link-btn,
+.plain-link-btn:hover,
+.plain-link-btn:active,
+.plain-link-btn:focus {
+  background-color: transparent;
+  background-image: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 縦書きのページ移動スライダー。右端が最初のページで左へ進むほど
+   後のページになるため、色の染まりも右から左へ進む向きに自前で描く
+   （標準の range は左から染まるため使えない）。
+   染まる割合は画面側が --page-slider-fill（0%＝最初のページ、
+   100%＝最後のページ）で渡す。つまみの位置は値の反転で右→左へ動く。 */
+.page-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2rem;
+  background:
+    linear-gradient(
+      to left,
+      var(--accent) var(--page-slider-fill, 0%),
+      var(--border) var(--page-slider-fill, 0%)
+    )
+    center / 100% 4px no-repeat;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.page-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.page-slider::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+.page-slider::-moz-range-progress {
+  background: transparent;
+}
+.page-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* 再生中セルのシークバー。標準の range（accent-color）だと
+   マウスオーバーで色が変わるため、染まる割合
+   （--now-playing-seek-fill）を画面側から受けて自前で描き、
+   ホバー・押下でも同じ赤（--seek-red）のままにする。 */
+.now-playing-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2rem;
+  background:
+    linear-gradient(
+      to right,
+      var(--seek-red) var(--now-playing-seek-fill, 0%),
+      var(--border) var(--now-playing-seek-fill, 0%)
+    )
+    center / 100% 4px no-repeat;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.now-playing-seek::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+.now-playing-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--seek-red);
+  border: none;
+  box-shadow: none;
+}
+.now-playing-seek::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.now-playing-seek::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--seek-red);
+}
+.now-playing-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--seek-red);
+  border: none;
+  box-shadow: none;
+}
+.now-playing-seek:hover::-webkit-slider-thumb,
+.now-playing-seek:active::-webkit-slider-thumb {
+  background: var(--seek-red);
+}
+.now-playing-seek:hover::-moz-range-thumb,
+.now-playing-seek:active::-moz-range-thumb {
+  background: var(--seek-red);
+}
+.now-playing-seek:hover::-moz-range-progress,
+.now-playing-seek:active::-moz-range-progress {
+  background: var(--seek-red);
+}
+
+/* 入力欄の送信／自動ボタン。未入力で送信可能な時は「自動」（オレンジ）、
+   入力がある時は送信（従来の青）。色の切り替えは背景色そのものを
+   徐々に変化させる（background-color の transition）。急な切り替わりを
+   和らげるため280ms・easeOutSine（cubic-bezier(0.61, 1, 0.88, 1)）にし、
+   途中で切り替わっても現在の色から滑らかに逆戻りする。ラベルは重ねて
+   クロスフェードし、色の変化と釣り合うよう190ms・同じイージングにする。
+   動きを減らす設定では押下 scale を止め、色の変化も短くする。 */
+.send-auto-btn {
+  background-color: var(--auto-bg);
+  transition:
+    background-color 280ms cubic-bezier(0.61, 1, 0.88, 1),
+    transform 160ms var(--ease-out);
+}
+.send-auto-btn[data-mode="send"] {
+  background-color: var(--accent-bg);
+}
+.send-auto-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.send-auto-labels {
+  display: grid;
+}
+.send-auto-labels > span {
+  grid-area: 1 / 1;
+  transition: opacity 190ms cubic-bezier(0.61, 1, 0.88, 1);
+}
+.send-auto-btn[data-mode="auto"] .send-auto-label-send,
+.send-auto-btn[data-mode="send"] .send-auto-label-auto {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .send-auto-btn {
+    transition: background-color 120ms var(--ease-out);
+  }
+  .send-auto-btn:active:not(:disabled) {
+    transform: none;
+  }
+  .send-auto-labels > span {
+    transition-duration: 120ms;
+  }
+}
+
+/* メインページのタブ（個人／グループ／小説）の選択表示スライド。
+選択表示はボタン自身の背景ではなく、
+   ボタン列の裏に置いた1枚の面（.home-tab-indicator）を transform で
+   200ms滑らせる。タブボタンは押下フィードバックの scale 対象から
+   外し（.no-press を併記）、文字色だけを同じ速さで切り替える。
+   動きを減らす設定では選択表示を即時に切り替える。 */
+.home-tab-indicator {
+  transition: transform 200ms var(--ease-in-out);
+}
+.home-tab {
+  transition: color 200ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-tab-indicator {
+    transition: none;
+  }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+
+  /* 押下フィードバックとタップ痕跡の除去。
+     ボタン共通に、押している間だけ scale(0.98) へ160msで縮める。
+     除外は、一覧セル全体を開くボタン（.list-cell-main。セル全体の:
+     active 色で示す）、小説のページ送りタップ領域・縦書きヘッダーの
+     章タイトルボタンとタブボタン
+     （.no-press）、スライダー（range 入力は対象外で、touch-action も
+     付けない。ドラッグ操作を妨げないため）。
+     touch-action: manipulation でダブルタップ拡大待ちの遅延を無くす。
+     Tailwind の transition ユーティリティを持つボタン（選択肢の
+     押し込み等）はユーティリティ側の遷移が優先される。
+     動きを減らす設定では縮小を付けない。 */
+  button, [role="button"], summary, select {
+    touch-action: manipulation;
+  }
+  button:not(.list-cell-main):not(.no-press) {
+    transition: transform 160ms var(--ease-out);
+  }
+  button:not(.list-cell-main):not(.no-press):not(:disabled):active {
+    transform: scale(0.98);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:not(.list-cell-main):not(.no-press) {
+      transition: none;
+    }
+    button:not(.list-cell-main):not(.no-press):not(:disabled):active {
+      transform: none;
+    }
+  }
+}
+
+/* 引っ張り更新（プルトゥリフレッシュ）とオーバースクロールの連鎖を止める。
+   チャット画面で下へ引っ張るとブラウザ更新が掛かり、画面状態が一覧へ
+   戻ってしまう誤操作の原因になっていたため、文書全体で無効化する。 */
+/* アイコン等の画像は原則ドラッグで引っ張られないようにする
+   （音声再生セルのドラッグ移動が画像ドラッグに取られないため。
+   音声再生セル以外でも同様に、全画面共通）。長押しの画像メニューも
+   ドラッグの邪魔になるため出さない。 */
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  background: var(--bg);
+  /* タップ時のハイライト（灰色の痕跡）を出さない。
+     押下の手応えはボタンの scale と一覧セルの :active 色で示す。 */
+  -webkit-tap-highlight-color: transparent;
+  /* 長いURLのような空白の無い長い文字列が枠からはみ出し、画面全体が
+     横に広がってしまうのを防ぐ。overflow-wrap は継承されるため、個別に
+     指定していない全てのテキストへ効く（anywhere は min-content 幅の
+     計算にも効くので、flex 行の中でもはみ出さない）。 */
+  overflow-wrap: anywhere;
+}
+
+/* 新着吹き出しの登場: 左から右へ少し移動しながらフェードで入る。
+   自分の吹き出し（.bubble-enter-self）は移動量を少し大きくする。
+   既存のシート入場・タブスライドと同じ時間感覚（UI300ms未満）に揃える。 */
+@keyframes bubble-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@keyframes bubble-enter-self {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+.bubble-enter {
+  animation: bubble-enter 240ms var(--ease-out);
+}
+.bubble-enter-self {
+  animation: bubble-enter-self 240ms var(--ease-out);
+}
+
+/* 生成待ちの「…」: 返信が表示される予定の場所に置き、点が左から右へ
+   順に上下する。 */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin: 4px 16px;
+  padding: 12px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.typing-indicator span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+  animation: typing-dot 900ms ease-in-out infinite;
+}
+.typing-indicator span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.typing-indicator span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+/* 読み込み表示の登場・退出フェード。パッと消えると目に痛いため、
+   登場はこのアニメーション、退出は widgets.tsx の
+   useLoadingFadeOut が複製をその場に残して同じ100msで消す。 */
+@keyframes loading-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes loading-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.loading-fade {
+  animation: loading-fade-in 100ms var(--ease-out);
+}
+
+/* 音声再生フッター・小説フッターの押下アニメーション。各種ボタンを押している間は
+   セル全体（画面側が scale を付ける）とそのボタンが少し大きくなり、
+   離すと戻る。ボタン共通の押下縮小（scale(0.98)）とは逆向きのため、
+   専用クラスで上書きする。速く柔らかく動くよう150ms＋ease-out。
+   動きを減らす設定では拡大を付けない。 */
+.now-playing-cell {
+  transition: transform 150ms var(--ease-out);
+}
+.now-playing-btn {
+  transition: transform 150ms var(--ease-out);
+}
+.now-playing-btn:active:not(:disabled) {
+  transform: scale(1.12);
+}
+/* 音声再生セルの再生・次へ・縮小・閉じるボタンと、小説セルの
+   閉じるボタン。セル全体がタップできて
+   PCではどこでもカーソルが手の形になるため、ボタンに重なっている
+   ことが分かるよう、ホバーできる端末では色（薄い青地＋青いアイコン）
+   と大きさ（scale(1.08)）を少し変える。押している間は従来通り
+   scale(1.12) まで大きくなる。 */
+.now-playing-control-btn {
+  background: color-mix(in srgb, var(--surface-alt) 85%, transparent);
+  color: var(--text);
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+.now-playing-control-btn-dim {
+  color: var(--dim);
+}
+@media (hover: hover) {
+  .now-playing-control-btn:hover:not(:disabled) {
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: scale(1.08);
+  }
+  .now-playing-control-btn:hover:active:not(:disabled) {
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .now-playing-cell,
+  .now-playing-btn {
+    transition: none;
+  }
+  .now-playing-btn:active:not(:disabled),
+  .now-playing-control-btn:hover:not(:disabled),
+  .now-playing-control-btn:hover:active:not(:disabled) {
+    transform: none;
+  }
+  .now-playing-press-scale {
+    transform: none !important;
+  }
+}
+
+/* 縮小セルの音量バー。バーの高さは画面側が音量から
+   scaleY（下端起点）で決める。 */
+.now-playing-eq-bar {
+  transform-origin: bottom;
+  transition: transform 70ms var(--ease-out);
+}
+
+/* 画面遷移の読み込み表示: 生成待ちの「…」と同じ形で少し大きくし、
+   画面中央に置く（文言は遷移先で変える）。 */
+.loading-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 17px 21px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.loading-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--dim);
+  animation: loading-dot 900ms ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.loading-dots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes loading-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
+/* 一覧の再取得中表示（widgets.tsx の ListRefreshOverlay）の点。
+   生成待ちの「…」と同じ上下運動で、前回の一覧の上に重ねる札の中で使う。 */
+.list-refresh-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dim);
+  animation: typing-dot 900ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-enter,
+  .bubble-enter-self {
+    animation: none;
+  }
+  .typing-indicator span,
+  .loading-dots span,
+  .list-refresh-dot {
+    animation: none;
+    opacity: 0.7;
+  }
+}
