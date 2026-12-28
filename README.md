@@ -22,7 +22,7 @@ Museのスペース上で自分で設定したキャラクターと会話した�
 以下の文章をMuseに送信して下さい。
 
 ```text
-GitHubのhttps://github.com/furukushi/muse-character-chat/を私のスペースに取り込んでください。
+GitHubの https://github.com/furukushi/muse-character-chat/ を私のスペースに取り込んでください。
 FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作を確認してください。
 追加のインストールやログインが必要な機能は、設定する前に提案してください。
 ```
