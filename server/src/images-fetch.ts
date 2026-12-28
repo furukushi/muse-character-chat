@@ -281,14 +281,34 @@ export async function fetchExternalBytesDetailed(
     return { ok: false, reason: "no_fetchable_url", detail: "URLとして読み取れませんでした" };
   }
   const timeoutSec = Math.round(options.timeoutMs / 1000);
+  const controller = new AbortController();
+  const deadline = Date.now() + options.timeoutMs;
+  let timedOut = false;
+  const totalTimer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, options.timeoutMs);
+  const cancelBody = async (response: Response | null) => {
+    try {
+      await response?.body?.cancel();
+    } catch {
+      // 既に消費済み・切断済みの場合は無視する
+    }
+  };
   try {
     let res: Response | null = null;
     for (let hop = 0; hop <= 5; hop++) {
+      if (timedOut || Date.now() >= deadline) {
+        return { ok: false, reason: "timeout", detail: `${timeoutSec}秒以内に応答がありませんでした` };
+      }
       if (current.protocol !== "http:" && current.protocol !== "https:") {
         return { ok: false, reason: "no_fetchable_url", detail: `対応していないプロトコルです: ${current.protocol}` };
       }
       if (await isBlockedImageTarget(ctx, current.hostname)) {
         return { ok: false, reason: "blocked_internal", detail: `内部アドレスのため取得を遮断しました: ${current.hostname}` };
+      }
+      if (timedOut || Date.now() >= deadline) {
+        return { ok: false, reason: "timeout", detail: `${timeoutSec}秒以内に応答がありませんでした` };
       }
       try {
         res = await fetch(current, {
@@ -296,51 +316,80 @@ export async function fetchExternalBytesDetailed(
             "User-Agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36",
             Accept: options.accept,
           },
-          signal: AbortSignal.timeout(options.timeoutMs),
+          signal: controller.signal,
           redirect: "manual",
         });
       } catch (e) {
-        if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
+        if (timedOut || (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError"))) {
           return { ok: false, reason: "timeout", detail: `${timeoutSec}秒以内に応答がありませんでした` };
         }
         return { ok: false, reason: "http_status", detail: `取得に失敗しました: ${e instanceof Error ? e.message : String(e)}` };
       }
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.get("location");
-        if (!location) return { ok: false, reason: "http_status", detail: `リダイレクト先がありませんでした (HTTP ${res.status})` };
+        const status = res.status;
+        await cancelBody(res);
+        res = null;
+        if (!location) return { ok: false, reason: "http_status", detail: `リダイレクト先がありませんでした (HTTP ${status})` };
         try {
           current = new URL(location, current);
         } catch {
           return { ok: false, reason: "no_fetchable_url", detail: "リダイレクト先をURLとして読み取れませんでした" };
         }
-        res = null;
         continue;
       }
       break;
     }
     if (!res) return { ok: false, reason: "http_status", detail: "応答がありませんでした" };
     if (!res.ok) {
+      const status = res.status;
+      const cfMitigated = res.headers.get("cf-mitigated");
       const server = (res.headers.get("server") ?? "").toLowerCase();
-      if (res.headers.get("cf-mitigated") === "challenge" || ((res.status === 403 || res.status === 503) && server.includes("cloudflare"))) {
-        return { ok: false, reason: "challenge", detail: `アクセス制限（チャレンジ）が返されました (HTTP ${res.status})` };
+      await cancelBody(res);
+      if (cfMitigated === "challenge" || ((status === 403 || status === 503) && server.includes("cloudflare"))) {
+        return { ok: false, reason: "challenge", detail: `アクセス制限（チャレンジ）が返されました (HTTP ${status})` };
       }
-      return { ok: false, reason: "http_status", detail: `HTTP ${res.status}` };
+      return { ok: false, reason: "http_status", detail: `HTTP ${status}` };
     }
     const declared = Number(res.headers.get("content-length") || "0");
     if (declared > options.maxBytes) {
+      await cancelBody(res);
       return { ok: false, reason: "too_large", detail: `サイズ上限を超えています (Content-Length: ${declared})` };
     }
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const remainingMs = deadline - Date.now();
+    if (timedOut || remainingMs <= 0) {
+      await cancelBody(res);
+      return { ok: false, reason: "timeout", detail: "応答の読み取りが時間切れになりました" };
+    }
+    let readTimer: ReturnType<typeof setTimeout> | undefined;
+    const buf = await Promise.race([
+      res.arrayBuffer(),
+      new Promise<never>((_, reject) => {
+        readTimer = setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+          void cancelBody(res);
+          const err = new Error("body read timeout");
+          err.name = "TimeoutError";
+          reject(err);
+        }, remainingMs);
+      }),
+    ]).finally(() => {
+      if (readTimer) clearTimeout(readTimer);
+    });
+    const bytes = new Uint8Array(buf);
     if (bytes.length > options.maxBytes) {
       return { ok: false, reason: "too_large", detail: `サイズ上限を超えています (${bytes.length} bytes)` };
     }
     if (!bytes.length) return { ok: false, reason: "invalid_image", detail: "空の応答でした" };
     return { ok: true, bytes };
   } catch (e) {
-    if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
+    if (timedOut || (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError"))) {
       return { ok: false, reason: "timeout", detail: "応答の読み取りが時間切れになりました" };
     }
     return { ok: false, reason: "http_status", detail: `取得に失敗しました: ${e instanceof Error ? e.message : String(e)}` };
+  } finally {
+    clearTimeout(totalTimer);
   }
 }
 
