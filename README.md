@@ -4,11 +4,11 @@ Museのスペース上で自分で設定したキャラクターと会話した�
 小説も作れます。
 
 <p align="left">
-  <img src="https://github.com/user-attachments/assets/cfa14709-ff9d-4991-8919-29bf153242b8" width="25%"/>
+  <img src="docs/images/hero-01.png" width="25%"/>
   &nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/e0ea61f1-cbf3-4a72-ad07-feb88dfd1d7e" width="25%"/>
+  <img src="docs/images/hero-02.png" width="25%"/>
   &nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/b894ab42-556e-4aca-9eec-c504765a4de5" width="25%"/>
+  <img src="docs/images/hero-03.jpg" width="25%"/>
 </p>
 
 よくある感じのAIチャットアプリですが、各々の環境で好きなキャラを登録して動かすというのが特徴です。会話が他の人に公開される事は無いです。
@@ -35,7 +35,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 個人タブの追加ボタンを押します。自動作成から追加したいキャラの概要を入力し、後はMuseに任せればいい感じに仕上げてくれます。
 
-<img src="https://github.com/user-attachments/assets/29fee5f5-52d8-470b-8a6b-708ffb347b5c" width="50%"/>
+<img src="docs/images/character-create.png" width="50%"/>
 
 全て手動で追加する事も可能です。
 
@@ -47,7 +47,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 2で自動作成を選んだ場合、完成したキャラの確認に移ります。内容を承認すればキャラが追加されてチャットが出来る様になります。
 
-<img src="https://github.com/user-attachments/assets/ba47d1b3-d2a6-480e-8c1b-464cefd7ed6b" width="40%"/>
+<img src="docs/images/character-approve.png" width="40%"/>
 
 ここで設定が違った場合は再レビューを送って直して貰う事が出来ます。もしくは手で直して完了としても良いです。
 
@@ -57,7 +57,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 登録したキャラと1対1でチャットが出来る機能です。
 
-<img src="https://github.com/user-attachments/assets/84508e36-2fa9-43d1-a43a-48cc7f6ead18" width="30%"/>
+<img src="docs/images/personal-chat.jpg" width="30%"/>
 
 設定で出来る事は以下の通りです。
 
@@ -77,9 +77,9 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 複数のキャラを集めてチャットが出来る機能です。
 
 <p align="left">
-  <img src="https://github.com/user-attachments/assets/c9085e7a-3b44-4678-9f99-b94fc454916e" width="30%"/>
+  <img src="docs/images/group-chat-01.png" width="30%"/>
   &nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/1a0a294a-63fb-4049-987a-2385f3dd8cc9" width="30%"/>
+  <img src="docs/images/group-chat-02.png" width="30%"/>
 </p>
 
 グループチャットでは個人チャットには無い以下の機能が使えます。
@@ -96,7 +96,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 スケジューリング機能を使うと、特定の時間になった際にグループチャットの会話を自動で進める事が出来ます。
 
-<img src="https://github.com/user-attachments/assets/c2d675b8-f7c8-4f23-a1c2-2f86a129205d" width="30%"/>
+<img src="docs/images/scheduling.png" width="30%"/>
 
 
 ### 小説
@@ -104,7 +104,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 特定のキャラを主役とした小説を作成し、読む事が出来る機能です。
 完成した小説は電子書籍っぽい感じの形式で読む事が出来ます。
 
-<img src="https://github.com/user-attachments/assets/923fd31d-6fa6-406d-978e-c88b4832d3eb" width="80%"/>
+<img src="docs/images/novel-reader.png" width="80%"/>
 
 小説機能はその仕様上、生成に時間が掛かる上にトークン量を激しく消費します。その仕組みを理解した上でご使用下さい。
 
@@ -115,9 +115,9 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 小説の作成では登場キャラを選び、その後どういったテーマで作成するのかを選びます。
 
 <p align="left">
-  <img src="https://github.com/user-attachments/assets/5b8fa321-50f5-4a57-8406-8b63c3bd9860" width="30%"/>
+  <img src="docs/images/novel-create-01.png" width="30%"/>
   &nbsp;&nbsp;
-  <img src="https://github.com/user-attachments/assets/10bf99e8-8cbd-4539-82da-fe66e46ad17b" width="30%"/>
+  <img src="docs/images/novel-create-02.png" width="30%"/>
 </p>
 
 | 設定の名前 | 出来る事 | 
@@ -150,7 +150,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 構想が終わるとその内容を利用者が確認するパートに移行します。
 
-<img src="https://github.com/user-attachments/assets/293d2a7c-4f78-4145-8191-985278b55625" width="30%"/>
+<img src="docs/images/novel-plan-review.png" width="30%"/>
 
 話の流れや登場人物が記載されているので確認して下さい。登場人物はAIが増やしてくれる事もあります。
 もしこの構想に要望がある場合は指摘を送れば、再度構想の見直しが始まります。
@@ -195,7 +195,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 - 返信が届いた時や、エラーで処理が止まった時にMuseから通知メッセージを送る事が出来ます。
 - 個人タブの設定ボタンからテーマカラーを選べます。
 
-<img src="https://github.com/user-attachments/assets/b3eb4c1b-b487-4fdc-a721-c316ded56a5d" width="80%"/>
+<img src="docs/images/theme-colors.png" width="80%"/>
 
 テーマカラーを変えるとこんな感じ。
 
