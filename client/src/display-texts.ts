@@ -910,7 +910,7 @@ export const TEXTS = {
     favoriteMarkAria: "お気に入り",
     settingsAria: (name: string) => `${name}の設定`,
     noCharacters:
-      "まだキャラクターがいません。「キャラクターを追加」から作成するか、アバター管理から一括取り込みできます。",
+      "まだキャラクターがいません。登録するとチャットが出来る様になります。",
     bulkImport: "アバター管理から一括取り込み",
     bulkImportDesc: "アバター総合管理の現在のプロファイルをまとめて取り込みます。新規キャラは登録され、既存キャラの変更は取り込み待ちになります",
     bulkImportToolRequired: AVATAR_TOOL_REQUIRED,

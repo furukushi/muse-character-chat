@@ -1452,7 +1452,7 @@ export function HomeView({ go, initialTab, onTabChange }: { go: (v: View) => voi
   // ランダム選択は「グループを追加」の
   // キャラ選択で誰も選ばずに次へ進んだ時の確認に移し、スケジュールは
   // グループタブ下部のスケジューリング欄から直接作る。
-  const { importKick, importStatus, dismissImport, now: importNow } = useImportStatus();
+  const { importStatus, dismissImport, now: importNow } = useImportStatus();
   // 閉じた直後の即時非表示用。閉じたこと自体はサーバに記録されるため
   // （dismissImport）、画面を離れて戻っても再表示されない。
   const [importBannerDismissedFor, setImportBannerDismissedFor] = useState<string | null>(null);
@@ -2705,9 +2705,8 @@ export function HomeView({ go, initialTab, onTabChange }: { go: (v: View) => voi
               {T.home.noCharacters}
             </p>
             <div className="mt-4 flex flex-col gap-2">
-              {/* キャラが居ない時は、まず「キャラクターを追加」（行き先は
-                  見出しの「追加」と同じ）を大きく青く強調し、アバター管理
-                  からの一括取り込みは通常色でその下に置く。 */}
+              {/* キャラが居ない時は、「キャラクターを追加」（行き先は
+                  見出しの「追加」と同じ）を大きく青く強調して出す。 */}
               <button
                 type="button"
                 onClick={() => go({ kind: "character-add" })}
@@ -2716,45 +2715,6 @@ export function HomeView({ go, initialTab, onTabChange }: { go: (v: View) => voi
               >
                 {T.home.addCharacterFull}
               </button>
-              <>
-              <button
-                type="button"
-                onClick={() => importKick.mutate()}
-                disabled={!settingsAvatarToolAvailable || importKick.isPending || importStatus.data?.state === "running"}
-                className="rounded-full px-4 py-2.5 font-bold disabled:opacity-50"
-                style={{ background: "var(--surface-alt)", color: "var(--text)" }}
-              >
-                {settingsAvatarToolAvailable && importStatus.data?.state === "running" ? T.importStatus.running : T.home.bulkImport}
-              </button>
-              {!settingsAvatarToolAvailable && (
-                <p className="text-xs" style={{ color: "var(--dim)" }}>{T.home.avatarToolRequired}</p>
-              )}
-              {settingsAvatarToolAvailable && importStatus.data?.state === "running" && (
-                <p className="text-xs" style={{ color: "var(--dim)" }}>{T.importStatus.runningNote}</p>
-              )}
-              {/* 結果表示は閉じたらどの画面でも再表示しない。バナーの
-                  表示期限（10分）を過ぎてもここには残るため、ここでも
-                  閉じられるようにする。 */}
-              {!importStatus.data?.dismissed && importStatus.data?.state === "done" && importStatus.data.note && importStatus.data.finished_at && (
-                <div className="flex items-start gap-2">
-                  <p className="min-w-0 flex-1 text-xs" style={{ color: "var(--dim)" }}>{T.importStatus.doneNote(importStatus.data.note)}</p>
-                  <button type="button" onClick={() => { const finishedAt = importStatus.data?.finished_at; if (finishedAt) dismissImport.mutate(finishedAt); }} aria-label={T.importStatus.dismissAria} className="shrink-0 text-xs font-bold" style={{ color: "var(--dim)" }}>
-                    ×
-                  </button>
-                </div>
-              )}
-              {!importStatus.data?.dismissed && importStatus.data?.state === "failed" && importStatus.data.finished_at && (
-                <div className="flex items-start gap-2">
-                  <p className="min-w-0 flex-1 text-xs" style={{ color: "var(--danger)" }}>{T.importStatus.failedNote(importStatus.data.note)}</p>
-                  <button type="button" onClick={() => { const finishedAt = importStatus.data?.finished_at; if (finishedAt) dismissImport.mutate(finishedAt); }} aria-label={T.importStatus.dismissAria} className="shrink-0 text-xs font-bold" style={{ color: "var(--dim)" }}>
-                    ×
-                  </button>
-                </div>
-              )}
-              {importKick.isSuccess && importStatus.data?.state !== "running" && !importStatus.data?.note && (
-                <p className="text-xs" style={{ color: "var(--dim)" }}>{T.home.importStarted}</p>
-              )}
-              </>
             </div>
           </div>
         ) : filteredCharacters.length === 0 ? (
