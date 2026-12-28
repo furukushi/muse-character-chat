@@ -1,14 +1,13 @@
 # キャラクターチャット
 
-Museのスペース上で自分で設定したキャラクターと会話したり、キャラクター同士で喋らせたりする事が出来るアプリです。
-小説も作れます。
+Museのスペース上で自分で設定したキャラクターと会話したり、キャラクター同士で喋らせたり小説を作る事が出来るアプリです。
 
 <p align="left">
-  <img src="docs/images/hero-01.png" width="25%"/>
+  <img src="https://github.com/user-attachments/assets/d98ed274-842f-461a-8b6a-ec78aaa4c58d" width="30%"/>
   &nbsp;&nbsp;
-  <img src="docs/images/hero-02.png" width="25%"/>
+  <img src="https://github.com/user-attachments/assets/abb59835-c269-4afa-9afd-37cc72db1676" width="30%"/>
   &nbsp;&nbsp;
-  <img src="docs/images/hero-03.jpg" width="25%"/>
+  <img src="https://github.com/user-attachments/assets/5fbbeb21-b147-4d34-8a2d-9da25287dae4" width="30%"/>
 </p>
 
 よくある感じのAIチャットアプリですが、各々の環境で好きなキャラを登録して動かすというのが特徴です。会話が他の人に公開される事は無いです。
@@ -20,10 +19,10 @@ Museのスペース上で自分で設定したキャラクターと会話した�
 
 ### 1. インストールする
 
-このページのURLをコピーし、次の文の〈URL〉に貼り付けてMuseに送って下さい。
+以下の文章をMuseに送信して下さい。
 
 ```text
-GitHubの 〈URL〉 を私のスペースに取り込んでください。
+GitHubのhttps://github.com/furukushi/muse-character-chat/を私のスペースに取り込んでください。
 FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作を確認してください。
 追加のインストールやログインが必要な機能は、設定する前に提案してください。
 ```
@@ -35,7 +34,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 個人タブの追加ボタンを押します。自動作成から追加したいキャラの概要を入力し、後はMuseに任せればいい感じに仕上げてくれます。
 
-<img src="docs/images/character-create.png" width="50%"/>
+<img src="https://github.com/user-attachments/assets/7b72b208-55c5-4339-a576-78e01bfe5e53" width="60%"/>
 
 全て手動で追加する事も可能です。
 
@@ -47,7 +46,8 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 2で自動作成を選んだ場合、完成したキャラの確認に移ります。内容を承認すればキャラが追加されてチャットが出来る様になります。
 
-<img src="docs/images/character-approve.png" width="40%"/>
+<img src="https://github.com/user-attachments/assets/74074c8f-0757-4fb2-888a-bb254cae170e" width="60%"/>
+
 
 ここで設定が違った場合は再レビューを送って直して貰う事が出来ます。もしくは手で直して完了としても良いです。
 
@@ -57,7 +57,8 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 登録したキャラと1対1でチャットが出来る機能です。
 
-<img src="docs/images/personal-chat.jpg" width="30%"/>
+<img src="https://github.com/user-attachments/assets/c7ece082-d9f8-46c7-b95f-44ea51816458" width="40%"/>
+
 
 設定で出来る事は以下の通りです。
 
@@ -77,9 +78,9 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 複数のキャラを集めてチャットが出来る機能です。
 
 <p align="left">
-  <img src="docs/images/group-chat-01.png" width="30%"/>
+  <img src="https://github.com/user-attachments/assets/8fbb7449-f443-46bd-881d-df045e6acd94" width="40%"/>
   &nbsp;&nbsp;
-  <img src="docs/images/group-chat-02.png" width="30%"/>
+  <img src="https://github.com/user-attachments/assets/04f0d886-523a-43d7-a160-0b08f2361a69" width="40%"/>
 </p>
 
 グループチャットでは個人チャットには無い以下の機能が使えます。
@@ -96,15 +97,14 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 スケジューリング機能を使うと、特定の時間になった際にグループチャットの会話を自動で進める事が出来ます。
 
-<img src="docs/images/scheduling.png" width="30%"/>
-
+<img src="https://github.com/user-attachments/assets/4c871925-8c78-497a-9138-e62aa7c5baa1" width="40%"/>
 
 ### 小説
 
 特定のキャラを主役とした小説を作成し、読む事が出来る機能です。
 完成した小説は電子書籍っぽい感じの形式で読む事が出来ます。
 
-<img src="docs/images/novel-reader.png" width="80%"/>
+<img src="https://github.com/user-attachments/assets/6c04dd0e-53f9-4889-9eb4-1bdfb4571530" width="80%"/>
 
 小説機能はその仕様上、生成に時間が掛かる上にトークン量を激しく消費します。その仕組みを理解した上でご使用下さい。
 
@@ -115,9 +115,9 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 小説の作成では登場キャラを選び、その後どういったテーマで作成するのかを選びます。
 
 <p align="left">
-  <img src="docs/images/novel-create-01.png" width="30%"/>
+  <img src="https://github.com/user-attachments/assets/c1d5451c-ee69-4403-878b-7b017c951225" width="40%"/>
   &nbsp;&nbsp;
-  <img src="docs/images/novel-create-02.png" width="30%"/>
+  <img src="https://github.com/user-attachments/assets/60bda6ca-7870-4fff-aa70-05414e7e0b89" width="40%"/>
 </p>
 
 | 設定の名前 | 出来る事 | 
@@ -150,7 +150,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 
 構想が終わるとその内容を利用者が確認するパートに移行します。
 
-<img src="docs/images/novel-plan-review.png" width="30%"/>
+<img src="https://github.com/user-attachments/assets/2977bc1f-ea1c-435b-b65b-8102c40d69f7" width="40%"/>
 
 話の流れや登場人物が記載されているので確認して下さい。登場人物はAIが増やしてくれる事もあります。
 もしこの構想に要望がある場合は指摘を送れば、再度構想の見直しが始まります。
@@ -195,7 +195,7 @@ FOR-MUSE.md に従って、生成の仲介と定期実行を設定し、動作�
 - 返信が届いた時や、エラーで処理が止まった時にMuseから通知メッセージを送る事が出来ます。
 - 個人タブの設定ボタンからテーマカラーを選べます。
 
-<img src="docs/images/theme-colors.png" width="80%"/>
+<img src="https://github.com/user-attachments/assets/289113d3-2f0a-4d75-9a60-3d4a0ceeef73" width="80%"/>
 
 テーマカラーを変えるとこんな感じ。
 
